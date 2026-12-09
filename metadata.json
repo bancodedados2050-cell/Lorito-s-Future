@@ -1,0 +1,6 @@
+{
+  "name": "Lorito's Future",
+  "description": "Jogo completo de combate espacial futurista com naves personalizáveis, sete mundos estelares, chefes de fase e controles táteis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Administrador autorizado com função e permissões.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "financeiro", "operacional", "suporte"] },
+        "permissions": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "permissions", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AdminBootstrap": {
+      "title": "AdminBootstrap",
+      "description": "Registro único de inicialização do primeiro administrador.",
+      "type": "object",
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "primaryAdminUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "primaryAdminEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "initializedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["initialized", "primaryAdminUid", "primaryAdminEmail", "initializedAt"]
+    },
+    "FinancialConfig": {
+      "title": "FinancialConfig",
+      "description": "Configuração bancária e Pix oficial da plataforma.",
+      "type": "object",
+      "properties": {
+        "nubankInstitution": { "type": "string", "maxLength": 120 },
+        "nubankBankCode": { "type": "string", "maxLength": 20 },
+        "nubankAgency": { "type": "string", "maxLength": 20 },
+        "nubankAccount": { "type": "string", "maxLength": 40 },
+        "wiseEnabled": { "type": "boolean" },
+        "wiseLabel": { "type": "string", "maxLength": 120 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "officialPixLink": { "type": "string", "maxLength": 500 },
+        "pixKey": { "type": "string", "maxLength": 250 },
+        "pixKeyValidated": { "type": "boolean" },
+        "qrImageDataUrl": { "type": "string", "maxLength": 450000 },
+        "supportEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "platformFeePercent": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nubankInstitution", "nubankBankCode", "nubankAgency", "nubankAccount", "wiseEnabled", "recipientName", "officialPixLink", "pixKeyValidated", "supportEmail", "platformFeePercent", "updatedBy", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Cadastro de cliente/jogador da plataforma.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "blocked"] },
+        "unlockedPaidWorlds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "status", "unlockedPaidWorlds", "createdAt", "updatedAt"]
+    },
+    "Merchant": {
+      "title": "Merchant",
+      "description": "Cadastro e aprovação de comerciante parceiro.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "approved", "blocked"] },
+        "commissionRate": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessName", "ownerName", "email", "category", "status", "commissionRate", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Courier": {
+      "title": "Courier",
+      "description": "Cadastro e aprovação de entregador.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "vehicleType": { "type": "string", "enum": ["moto", "bicicleta", "carro", "utilitario"] },
+        "status": { "type": "string", "enum": ["pending", "approved", "blocked"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "email", "vehicleType", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Categoria de produtos, fases ou serviços gerenciada pelo admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Pedido da plataforma ou desbloqueio de fase paga.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "orderKind": { "type": "string", "enum": ["paid_phase", "marketplace_order"] },
+        "targetWorldId": { "type": "string", "maxLength": 64 },
+        "itemTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "merchantId": { "type": "string", "maxLength": 128 },
+        "courierId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "platformFee": { "type": "number" },
+        "courierFee": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["pix", "card"] },
+        "status": { "type": "string", "enum": ["pending_payment", "in_review", "paid_verified", "preparing", "in_delivery", "completed", "cancelled"] },
+        "cancellationReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerUid", "customerName", "customerEmail", "orderKind", "itemTitle", "amount", "platformFee", "courierFee", "paymentMethod", "status", "createdAt", "updatedAt"]
+    },
+    "PixPayment": {
+      "title": "PixPayment",
+      "description": "Registro de pagamento Pix com status de validação por comprovante.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "targetWorldId": { "type": "string", "maxLength": 64 },
+        "purpose": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["pix", "card"] },
+        "pixLinkUsed": { "type": "string", "maxLength": 500 },
+        "payerName": { "type": "string", "maxLength": 120 },
+        "receiptReference": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["awaiting_payment", "pending_validation", "confirmed", "rejected", "refunded", "chargeback"] },
+        "validatedBy": { "type": "string", "maxLength": 128 },
+        "validationNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "customerUid", "customerEmail", "purpose", "amount", "paymentMethod", "pixLinkUsed", "status", "createdAt", "updatedAt"]
+    },
+    "FinancialTransaction": {
+      "title": "FinancialTransaction",
+      "description": "Lançamento financeiro real (recebimento confirmado, comissão, repasse, saque, reembolso ou estorno).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "txType": { "type": "string", "enum": ["payment_in", "platform_commission", "merchant_payout", "courier_earning", "withdrawal", "refund", "chargeback"] },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "transferred", "cancelled"] },
+        "amount": { "type": "number" },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "recipientLabel": { "type": "string", "maxLength": 140 },
+        "note": { "type": "string", "maxLength": 300 },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "txType", "status", "amount", "referenceId", "recipientLabel", "recordedBy", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Reclamação ou solicitação de suporte.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "adminResponse": { "type": "string", "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerUid", "customerEmail", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Registro auditável de atividades administrativas.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "adminEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "adminUid", "adminEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administradores autorizados e suas funções/permissões."
+    },
+    "/platform_config/admin_bootstrap": {
+      "schema": { "$ref": "#/entities/AdminBootstrap" },
+      "description": "Controle de inicialização única do primeiro administrador."
+    },
+    "/platform_config/financial": {
+      "schema": { "$ref": "#/entities/FinancialConfig" },
+      "description": "Dados bancários, link Nubank e QR Code Pix oficial da plataforma."
+    },
+    "/customers/{customerUid}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Perfis de clientes/jogadores e fases pagas liberadas."
+    },
+    "/merchants/{merchantId}": {
+      "schema": { "$ref": "#/entities/Merchant" },
+      "description": "Comerciantes gerenciados pelo painel administrativo."
+    },
+    "/couriers/{courierId}": {
+      "schema": { "$ref": "#/entities/Courier" },
+      "description": "Entregadores gerenciados pelo painel administrativo."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Categorias cadastradas pela administração."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Pedidos de fases pagas e pedidos gerais da plataforma."
+    },
+    "/pix_payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PixPayment" },
+      "description": "Cobranças e comprovantes Pix sujeitos à validação."
+    },
+    "/financial_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/FinancialTransaction" },
+      "description": "Lançamentos da central financeira."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Solicitações de suporte e reclamações."
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Histórico de auditoria de ações administrativas."
+    }
+  }
+}
