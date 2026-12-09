@@ -1,5 +1,5 @@
-import React from 'react';
-import { Award, CreditCard, RotateCcw, Star, Wrench, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Award, CreditCard, RotateCcw, Star, Trash2, Wrench, ArrowRight } from 'lucide-react';
 import { MISSIONS, WORLDS } from '../data/gameData';
 import { MissionResult, PlayerSaveData, WorldConfig } from '../types/game';
 import { sound } from '../utils/sound';
@@ -15,6 +15,8 @@ interface ResultsScreenProps {
   onRequestPayWorld: (world: WorldConfig) => void;
   onGoHangar: () => void;
   onGoMenu: () => void;
+  onGoPhaseOne?: () => void;
+  onResetToPhaseOne?: () => void;
 }
 
 export const ResultsScreen: React.FC<ResultsScreenProps> = ({
@@ -26,7 +28,10 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   onRequestPayWorld,
   onGoHangar,
   onGoMenu,
+  onGoPhaseOne,
+  onResetToPhaseOne,
 }) => {
+  const [confirmReset, setConfirmReset] = useState(false);
   const { mission, world, ship, victory, score, isNewRecord, enemiesDestroyed, rewardEarned, starsEarned } = result;
   const currentIdx = MISSIONS.findIndex((m) => m.id === mission.id);
   const nextMission = currentIdx >= 0 && currentIdx + 1 < MISSIONS.length ? MISSIONS[currentIdx + 1] : null;
@@ -194,6 +199,58 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             Menu Principal
           </button>
         </div>
+
+        {(onGoPhaseOne || onResetToPhaseOne) && (
+          <div className="border-t border-slate-800/80 pt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            {onGoPhaseOne && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onGoPhaseOne();
+                }}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-cyan-200 font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Voltar para a 1ª Fase
+              </button>
+            )}
+
+            {onResetToPhaseOne &&
+              (!confirmReset ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(true)}
+                  className="min-h-[40px] px-3.5 py-2 rounded-xl text-slate-400 hover:text-red-300 flex items-center gap-1.5 transition-colors cursor-pointer ml-auto"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Resetar Jogo (1ª Fase)
+                </button>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2 ml-auto">
+                  <span className="text-red-300">Zerar progresso e começar da 1ª fase?</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setConfirmReset(false);
+                      onResetToPhaseOne();
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold cursor-pointer"
+                  >
+                    Confirmar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -98,6 +98,7 @@ function LoritosFutureApp() {
   const [save, setSave] = useState<PlayerSaveData>(() => loadSaveData());
   const [screen, setScreen] = useState<GameScreen>('TITLE');
   const [activeMission, setActiveMission] = useState<MissionConfig>(MISSIONS[0]);
+  const [missionRunId, setMissionRunId] = useState(0);
   const [lastResult, setLastResult] = useState<MissionResult | null>(null);
   const [installModalOpen, setInstallModalOpen] = useState(false);
 
@@ -219,6 +220,7 @@ function LoritosFutureApp() {
         return;
       }
       setActiveMission(mission);
+      setMissionRunId((n) => n + 1);
       setSave((prev) => ({ ...prev, selectedWorldId: mission.worldId }));
       setScreen('PLAYING');
     },
@@ -341,9 +343,21 @@ function LoritosFutureApp() {
     });
   }, []);
 
-  const handleResetProgress = useCallback(() => {
+  const handleGoToPhaseOne = useCallback(() => {
+    const firstMission = MISSIONS[0];
+    setActiveMission(firstMission);
+    setMissionRunId((n) => n + 1);
+    setSave((prev) => ({ ...prev, selectedWorldId: firstMission.worldId }));
+    setScreen('PLAYING');
+  }, []);
+
+  const handleResetProgress = useCallback((launchPhaseOne = false) => {
     const fresh = resetSaveData();
     setSave(fresh);
+    setLastResult(null);
+    setActiveMission(MISSIONS[0]);
+    setMissionRunId((n) => n + 1);
+    setScreen(launchPhaseOne ? 'PLAYING' : 'MENU');
   }, []);
 
   // Completely isolated /admin route separated from player/customer UI
@@ -401,6 +415,7 @@ function LoritosFutureApp() {
   if (screen === 'PLAYING') {
     return (
       <GameCanvas
+        key={`${activeMission.id}-${missionRunId}`}
         mission={activeMission}
         world={activeWorld}
         ship={activeShip}
@@ -412,6 +427,8 @@ function LoritosFutureApp() {
         onToggleAutoFire={handleToggleAutoFire}
         onFinishMission={handleFinishMission}
         onAbortMission={() => setScreen('MENU')}
+        onGoPhaseOne={handleGoToPhaseOne}
+        onResetToPhaseOne={() => handleResetProgress(true)}
       />
     );
   }
@@ -444,6 +461,8 @@ function LoritosFutureApp() {
           onRequestPayWorld={(w) => setPayTargetWorld(w)}
           onGoHangar={() => setScreen('HANGAR')}
           onGoMenu={() => setScreen('MENU')}
+          onGoPhaseOne={handleGoToPhaseOne}
+          onResetToPhaseOne={() => handleResetProgress(true)}
         />
         <PixCheckoutModal
           open={Boolean(payTargetWorld)}
@@ -478,6 +497,7 @@ function LoritosFutureApp() {
             onLaunchMission={handleLaunchMission}
             onRequestPayWorld={(w) => setPayTargetWorld(w)}
             onOpenAdminRoute={navigateToAdmin}
+            onGoPhaseOne={handleGoToPhaseOne}
             onResetProgress={handleResetProgress}
           />
         )}
@@ -488,6 +508,8 @@ function LoritosFutureApp() {
             onSelectWorld={handleSelectWorld}
             onRequestPayWorld={(w) => setPayTargetWorld(w)}
             onGoMissions={() => setScreen('MISSIONS')}
+            onGoPhaseOne={handleGoToPhaseOne}
+            onResetToPhaseOne={() => handleResetProgress(true)}
           />
         )}
         {screen === 'MISSIONS' && (
@@ -497,6 +519,8 @@ function LoritosFutureApp() {
             onSelectWorld={handleSelectWorld}
             onLaunchMission={handleLaunchMission}
             onRequestPayWorld={(w) => setPayTargetWorld(w)}
+            onGoPhaseOne={handleGoToPhaseOne}
+            onResetToPhaseOne={() => handleResetProgress(true)}
           />
         )}
         {screen === 'SHIPS' && (

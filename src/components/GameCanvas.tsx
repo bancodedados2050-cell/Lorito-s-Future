@@ -6,6 +6,7 @@ import {
   Play,
   RotateCcw,
   Shield,
+  Trash2,
   Volume2,
   VolumeX,
   Zap,
@@ -33,6 +34,8 @@ interface GameCanvasProps {
   onToggleAutoFire: (next: boolean) => void;
   onFinishMission: (result: MissionResult) => void;
   onAbortMission: () => void;
+  onGoPhaseOne?: () => void;
+  onResetToPhaseOne?: () => void;
 }
 
 interface Star {
@@ -149,10 +152,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onToggleAutoFire,
   onFinishMission,
   onAbortMission,
+  onGoPhaseOne,
+  onResetToPhaseOne,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const bgImageRef = useRef<HTMLImageElement | null>(null);
   const [paused, setPaused] = useState(false);
+  const [confirmResetModal, setConfirmResetModal] = useState(false);
   const pausedRef = useRef(false);
   const [autoFire, setAutoFire] = useState(autoFireInitial);
   const autoFireRef = useRef(autoFireInitial);
@@ -210,6 +216,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
   useEffect(() => {
     pausedRef.current = paused;
+    if (!paused) {
+      setConfirmResetModal(false);
+    }
   }, [paused]);
 
   useEffect(() => {
@@ -1868,6 +1877,61 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               >
                 Retomar Combate
               </button>
+              {onGoPhaseOne && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setPaused(false);
+                    onGoPhaseOne();
+                  }}
+                  className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-200 font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Voltar para a 1ª Fase
+                </button>
+              )}
+              {onResetToPhaseOne &&
+                (!confirmResetModal ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setConfirmResetModal(true);
+                    }}
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-red-950/60 border border-red-500/35 text-red-300 font-medium text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Resetar Jogo (1ª Fase)
+                  </button>
+                ) : (
+                  <div className="rounded-xl bg-red-950/50 border border-red-500/45 p-3 flex flex-col gap-2">
+                    <span className="text-xs text-red-200">
+                      Zerar todo o progresso e começar da 1ª fase?
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          setConfirmResetModal(false);
+                          setPaused(false);
+                          onResetToPhaseOne();
+                        }}
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold text-xs cursor-pointer"
+                      >
+                        Confirmar Reset
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmResetModal(false)}
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs cursor-pointer"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ))}
               <button
                 type="button"
                 onClick={() => {

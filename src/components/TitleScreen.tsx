@@ -1,7 +1,8 @@
 import React from 'react';
-import { Play, Shield, Smartphone, User as UserIcon, Volume2, VolumeX } from 'lucide-react';
+import { Download, Play, Shield, Smartphone, User as UserIcon, Volume2, VolumeX } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { HERO_BACKDROP_IMAGE, APP_EMBLEM_IMAGE, MISSIONS, WORLDS } from '../data/gameData';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import { PlayerSaveData } from '../types/game';
 import { sound } from '../utils/sound';
 
@@ -27,6 +28,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onToggleSound,
 }) => {
   const completedCount = Object.keys(save.completedMissions).length;
+  const { isInstallable, isInstalled, install } = usePWAInstall();
+
+  const handleInstallMobile = async () => {
+    sound.playClick();
+    if (isInstallable) {
+      const accepted = await install();
+      if (accepted) return;
+    }
+    onOpenInstall();
+  };
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[#040814] flex flex-col justify-between">
@@ -61,17 +72,24 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <UserIcon className="w-4 h-4 text-cyan-300" />
             {firebaseUser ? 'Minha Conta' : 'Entrar / Pedidos'}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              onOpenInstall();
-            }}
-            className="min-h-[44px] px-4 py-2 rounded-xl holo-panel text-slate-200 hover:text-white hover:border-cyan-400/50 text-xs sm:text-sm font-medium flex items-center gap-2 whitespace-nowrap cursor-pointer"
-          >
-            <Smartphone className="w-4 h-4 text-cyan-300" />
-            App Android / APK
-          </button>
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={handleInstallMobile}
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
+                isInstallable
+                  ? 'bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 hover:bg-cyan-500/30'
+                  : 'holo-panel text-slate-200 hover:text-white hover:border-cyan-400/50'
+              }`}
+            >
+              {isInstallable ? (
+                <Download className="w-4 h-4 text-cyan-300" />
+              ) : (
+                <Smartphone className="w-4 h-4 text-cyan-300" />
+              )}
+              Instalar no Celular
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleSound}
@@ -125,6 +143,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             >
               Menu Principal
             </button>
+
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={handleInstallMobile}
+                className="min-h-[52px] px-5 py-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/45 text-cyan-200 font-semibold text-sm sm:text-base flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Smartphone className="w-4 h-4 text-cyan-300" />
+                Instalar no Celular
+              </button>
+            )}
           </div>
         </div>
 

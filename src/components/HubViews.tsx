@@ -4,11 +4,13 @@ import {
   Compass,
   CreditCard,
   Crosshair,
+  Download,
   Globe,
   Lock,
   Magnet,
   Play,
   Rocket,
+  RotateCcw,
   Shield,
   Smartphone,
   Star,
@@ -27,6 +29,7 @@ import {
   WORLDS,
   getUpgradeCost,
 } from '../data/gameData';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import {
   GameScreen,
   MissionConfig,
@@ -56,6 +59,16 @@ export const CommandStrip: React.FC<CommandStripProps> = ({
   onOpenAccount,
 }) => {
   const completedCount = Object.keys(save.completedMissions).length;
+  const { isInstallable, isInstalled, install } = usePWAInstall();
+
+  const handleInstallMobile = async () => {
+    sound.playClick();
+    if (isInstallable) {
+      const accepted = await install();
+      if (accepted) return;
+    }
+    onOpenInstall();
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
@@ -93,17 +106,24 @@ export const CommandStrip: React.FC<CommandStripProps> = ({
             <UserIcon className="w-3.5 h-3.5 text-cyan-300" />
             {firebaseUser ? 'Minha Conta' : 'Entrar / Pedidos'}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              onOpenInstall();
-            }}
-            className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-2 whitespace-nowrap cursor-pointer"
-          >
-            <Smartphone className="w-3.5 h-3.5 text-cyan-300" />
-            Instalar / APK
-          </button>
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={handleInstallMobile}
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
+                isInstallable
+                  ? 'bg-cyan-500/20 hover:bg-cyan-500/30 border-cyan-400/50 text-cyan-200'
+                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
+              }`}
+            >
+              {isInstallable ? (
+                <Download className="w-3.5 h-3.5 text-cyan-300" />
+              ) : (
+                <Smartphone className="w-3.5 h-3.5 text-cyan-300" />
+              )}
+              Instalar no Celular
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleSound}
@@ -132,7 +152,8 @@ interface MainMenuViewProps {
   onLaunchMission: (mission: MissionConfig) => void;
   onRequestPayWorld: (world: WorldConfig) => void;
   onOpenAdminRoute: () => void;
-  onResetProgress: () => void;
+  onGoPhaseOne: () => void;
+  onResetProgress: (launchPhaseOne?: boolean) => void;
 }
 
 export const MainMenuView: React.FC<MainMenuViewProps> = ({
@@ -142,6 +163,7 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({
   onLaunchMission,
   onRequestPayWorld,
   onOpenAdminRoute,
+  onGoPhaseOne,
   onResetProgress,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
@@ -235,6 +257,17 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({
                 className="min-h-[48px] px-5 py-3 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-white font-semibold text-sm transition-colors whitespace-nowrap cursor-pointer"
               >
                 Ver Todas as Missões
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onGoPhaseOne();
+                }}
+                className="min-h-[48px] px-4 py-3 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-cyan-500/40 text-cyan-200 font-semibold text-sm flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Voltar à 1ª Fase
               </button>
             </div>
           </div>
@@ -393,20 +426,32 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({
             className="text-slate-400 hover:text-red-400 flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            Reiniciar Progresso Local
+            Resetar Jogo e Começar da 1ª Fase
           </button>
         ) : (
-          <div className="flex items-center gap-2">
-            <span className="text-red-300">Apagar recordes e melhorias?</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-red-300">Apagar progresso e recomeçar do zero?</span>
             <button
               type="button"
               onClick={() => {
-                onResetProgress();
+                sound.playClick();
+                onResetProgress(true);
                 setConfirmReset(false);
               }}
-              className="px-3 py-1 rounded bg-red-600 text-white font-semibold cursor-pointer"
+              className="px-3 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-semibold cursor-pointer"
             >
-              Confirmar
+              Resetar e Ir para 1ª Fase
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onResetProgress(false);
+                setConfirmReset(false);
+              }}
+              className="px-3 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium cursor-pointer"
+            >
+              Só Zerar Save
             </button>
             <button
               type="button"
@@ -428,6 +473,8 @@ interface WorldsViewProps {
   onSelectWorld: (worldId: WorldId) => void;
   onRequestPayWorld: (world: WorldConfig) => void;
   onGoMissions: () => void;
+  onGoPhaseOne: () => void;
+  onResetToPhaseOne: () => void;
 }
 
 export const WorldsView: React.FC<WorldsViewProps> = ({
@@ -436,16 +483,68 @@ export const WorldsView: React.FC<WorldsViewProps> = ({
   onSelectWorld,
   onRequestPayWorld,
   onGoMissions,
+  onGoPhaseOne,
+  onResetToPhaseOne,
 }) => {
+  const [confirmReset, setConfirmReset] = useState(false);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
-          Universo do Jogo
-        </h1>
-        <p className="text-sm text-slate-300 mt-1">
-          Fases 1 a 5 (até a 15ª missão) são gratuitas e liberadas ao vencer cada setor; a partir da Fase 6 (16ª missão) o acesso é liberado via pagamento Pix validado.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+            Universo do Jogo
+          </h1>
+          <p className="text-sm text-slate-300 mt-1">
+            Fases 1 a 5 (até a 15ª missão) são gratuitas e liberadas ao vencer cada setor; a partir da Fase 6 (16ª missão) o acesso é liberado via pagamento Pix validado.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onGoPhaseOne();
+            }}
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center gap-2 whitespace-nowrap cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Voltar à 1ª Fase
+          </button>
+
+          {!confirmReset ? (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-red-950/60 border border-red-500/35 text-red-300 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Resetar Jogo
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setConfirmReset(false);
+                  onResetToPhaseOne();
+                }}
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                Confirmar Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs cursor-pointer"
+              >
+                Cancelar
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -570,6 +669,8 @@ interface MissionsViewProps {
   onSelectWorld: (worldId: WorldId) => void;
   onLaunchMission: (mission: MissionConfig) => void;
   onRequestPayWorld: (world: WorldConfig) => void;
+  onGoPhaseOne: () => void;
+  onResetToPhaseOne: () => void;
 }
 
 export const MissionsView: React.FC<MissionsViewProps> = ({
@@ -578,7 +679,10 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
   onSelectWorld,
   onLaunchMission,
   onRequestPayWorld,
+  onGoPhaseOne,
+  onResetToPhaseOne,
 }) => {
+  const [confirmReset, setConfirmReset] = useState(false);
   const [filterWorld, setFilterWorld] = useState<WorldId>(save.selectedWorldId);
   useEffect(() => {
     setFilterWorld(save.selectedWorldId);
@@ -600,8 +704,55 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
           </p>
         </div>
 
-        {/* World Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-xl">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onGoPhaseOne();
+            }}
+            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Voltar à 1ª Fase
+          </button>
+
+          {!confirmReset ? (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-red-950/60 border border-red-500/35 text-red-300 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Resetar Jogo
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setConfirmReset(false);
+                  onResetToPhaseOne();
+                }}
+                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                Confirmar Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs cursor-pointer"
+              >
+                Cancelar
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* World Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-xl">
           {WORLDS.map((w) => {
             const active = filterWorld === w.id;
             return (
@@ -623,7 +774,6 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
               </button>
             );
           })}
-        </div>
       </div>
 
       {!worldAccessible && world.accessMode === 'paid' && (

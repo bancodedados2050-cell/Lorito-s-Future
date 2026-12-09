@@ -57,10 +57,10 @@ npx cap open android`;
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
-              Instalar no Android & Exportar APK
+              Instalar no Celular (Android e iPhone)
             </h2>
             <p className="text-sm text-slate-300 mt-1">
-              Jogue em tela cheia horizontal no celular via PWA ou gere o pacote APK compatível com Android antigos e novos.
+              Adicione o jogo à tela inicial do celular para jogar em tela cheia como aplicativo nativo ou gere o pacote APK.
             </p>
           </div>
           <button
@@ -73,39 +73,39 @@ npx cap open android`;
           </button>
         </div>
 
-        {/* Option 1: Direct Android / Desktop PWA Install */}
+        {/* Option 1: Direct Android / iOS PWA Install */}
         <div className="rounded-xl bg-slate-900/75 border border-cyan-500/25 p-5 flex flex-col gap-3">
           <div className="flex items-center gap-3">
             <Smartphone className="w-5 h-5 text-cyan-300 shrink-0" />
             <h3 className="font-display text-base font-bold text-white">
-              1. Instalação Direta (PWA Offline em Tela Cheia)
+              1. Instalar Direto no Celular (Tela Inicial + Offline)
             </h3>
           </div>
           <p className="text-sm text-slate-300 leading-relaxed">
-            O aplicativo possui manifesto PWA, ícones Android e suporte a cache offline. Abra sempre pela URL pública publicada (não pelo link de desenvolvimento ou navegador interno de WhatsApp/Instagram).
+            Se você abriu o link dentro do WhatsApp ou Instagram, toque nos 3 pontinhos e escolha &ldquo;Abrir no Chrome&rdquo; (Android) ou &ldquo;Abrir no Safari&rdquo; (iPhone) antes de instalar.
           </p>
 
           {isInstalled ? (
             <div className="text-sm font-medium text-emerald-300">
-              Aplicativo já instalado e em execução no modo standalone.
+              Aplicativo já instalado e em execução no modo tela cheia.
             </div>
           ) : isInstallable ? (
             <button
               type="button"
               onClick={install}
-              className="self-start min-h-[44px] px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm flex items-center gap-2 transition-colors cursor-pointer"
+              className="self-start min-h-[46px] px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              Instalar Agora no Dispositivo
+              Instalar Aplicativo Agora
             </button>
           ) : isIOS ? (
-            <p className="text-xs text-cyan-200 leading-relaxed">
-              No Safari (iPhone/iPad): toque em Compartilhar e selecione &ldquo;Adicionar à Tela de Início&rdquo;.
-            </p>
+            <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 text-xs text-cyan-200 leading-relaxed">
+              No iPhone / iPad (Safari): toque no ícone de Compartilhar na barra inferior e escolha &ldquo;Adicionar à Tela de Início&rdquo;.
+            </div>
           ) : (
-            <p className="text-xs text-slate-400 leading-relaxed">
-              No Android Chrome, abra o menu do navegador (⋮) e toque em &ldquo;Instalar aplicativo&rdquo; para adicionar à tela inicial com suporte offline.
-            </p>
+            <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 text-xs text-slate-300 leading-relaxed">
+              No Android (Google Chrome): toque no menu do navegador (<strong className="text-white">⋮</strong>) no canto superior direito e toque em <strong className="text-cyan-300">&ldquo;Instalar aplicativo&rdquo;</strong> ou <strong className="text-cyan-300">&ldquo;Adicionar à tela inicial&rdquo;</strong>.
+            </div>
           )}
         </div>
 
